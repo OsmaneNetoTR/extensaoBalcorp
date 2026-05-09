@@ -59,7 +59,7 @@ export default function EditUserModal({ user, currentLevel, onClose, onSaved }: 
           )}
           <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem' }}>
             <button type="button" onClick={onClose} style={{ flex: 1, padding: '0.6rem', background: '#6c757d', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>Cancelar</button>
-            <button type="submit" disabled={loading} style={{ flex: 1, padding: '0.6rem', background: '#0d6efd', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer', opacity: loading ? 0.7 : 1 }}>
+            <button type="submit" disabled={loading} style={{ flex: 1, padding: '0.6rem', background: '#00bcd4', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer', opacity: loading ? 0.7 : 1 }}>
               {loading ? 'Salvando...' : 'Salvar'}
             </button>
           </div>

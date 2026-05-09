@@ -100,7 +100,7 @@ export default function RoutinesPage() {
               <input type="date" value={deadline} onChange={e => setDeadline(e.target.value)} style={inputStyle} />
               <label>Recorrencia</label>
               <input value={recurrence} onChange={e => setRecurrence(e.target.value)} placeholder="Ex: DIARIO, SEMANAL" style={inputStyle} />
-              <button type="submit" style={{ width: '100%', padding: '0.75rem', background: '#0d6efd', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>
+              <button type="submit" style={{ width: '100%', padding: '0.75rem', background: '#00bcd4', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>
                 Salvar Rotina
               </button>
             </form>
@@ -161,7 +161,7 @@ export default function RoutinesPage() {
                       <div style={{ display: 'flex', gap: '0.3rem' }}>
                         {hasPermission('CREATE_ROUTINE') && (
                           <>
-                            <button type="button" onClick={() => setEditingRoutine(r)} style={btnStyle('#0d6efd')}>Editar</button>
+                            <button type="button" onClick={() => setEditingRoutine(r)} style={btnStyle('#00bcd4')}>Editar</button>
                             <button type="button" onClick={() => handleDelete(r)} style={btnStyle('#dc3545')}>Excluir</button>
                           </>
                         )}

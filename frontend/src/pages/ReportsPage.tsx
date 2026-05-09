@@ -103,7 +103,7 @@ export default function ReportsPage() {
               <label style={{ display: 'block', fontSize: '0.8rem', marginBottom: '0.25rem' }}>Ate</label>
               <input type="date" value={to} onChange={e => setTo(e.target.value)} style={inputStyle} />
             </div>
-            <button type="button" onClick={handleSearch} disabled={loading} style={{ padding: '0.4rem 1rem', background: '#0d6efd', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>
+            <button type="button" onClick={handleSearch} disabled={loading} style={{ padding: '0.4rem 1rem', background: '#00bcd4', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>
               {loading ? 'Buscando...' : 'Buscar'}
             </button>
             {routines.length > 0 && (

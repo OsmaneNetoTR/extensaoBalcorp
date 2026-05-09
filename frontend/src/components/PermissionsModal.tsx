@@ -70,10 +70,10 @@ export default function PermissionsModal({ user, onClose, onSaved }: Props) {
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
           {allPermissions.map(p => (
-            <label key={p.name} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.6rem 0.75rem', background: selected.has(p.name) ? '#e7f1ff' : '#f8f9fa', borderRadius: '6px', cursor: 'pointer', border: `1px solid ${selected.has(p.name) ? '#0d6efd' : '#dee2e6'}`, transition: 'all 0.15s' }}>
+            <label key={p.name} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.6rem 0.75rem', background: selected.has(p.name) ? '#e7f1ff' : '#f8f9fa', borderRadius: '6px', cursor: 'pointer', border: `1px solid ${selected.has(p.name) ? '#00bcd4' : '#dee2e6'}`, transition: 'all 0.15s' }}>
               <div style={{ position: 'relative', width: '40px', height: '22px', flexShrink: 0 }}>
                 <input type="checkbox" checked={selected.has(p.name)} onChange={() => toggle(p.name)} style={{ position: 'absolute', opacity: 0, width: '100%', height: '100%', cursor: 'pointer', margin: 0 }} />
-                <div style={{ width: '40px', height: '22px', borderRadius: '11px', background: selected.has(p.name) ? '#0d6efd' : '#ccc', transition: 'background 0.15s', position: 'relative' }}>
+                <div style={{ width: '40px', height: '22px', borderRadius: '11px', background: selected.has(p.name) ? '#00bcd4' : '#ccc', transition: 'background 0.15s', position: 'relative' }}>
                   <div style={{ width: '18px', height: '18px', borderRadius: '50%', background: '#fff', position: 'absolute', top: '2px', left: selected.has(p.name) ? '20px' : '2px', transition: 'left 0.15s', boxShadow: '0 1px 2px rgba(0,0,0,0.2)' }} />
                 </div>
               </div>
@@ -87,7 +87,7 @@ export default function PermissionsModal({ user, onClose, onSaved }: Props) {
 
         <div style={{ display: 'flex', gap: '0.5rem', marginTop: '1rem' }}>
           <button onClick={onClose} style={{ flex: 1, padding: '0.6rem', background: '#6c757d', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>Cancelar</button>
-          <button onClick={handleSave} disabled={loading} style={{ flex: 1, padding: '0.6rem', background: '#0d6efd', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer', opacity: loading ? 0.7 : 1 }}>
+          <button onClick={handleSave} disabled={loading} style={{ flex: 1, padding: '0.6rem', background: '#00bcd4', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer', opacity: loading ? 0.7 : 1 }}>
             {loading ? 'Salvando...' : 'Salvar Permissoes'}
           </button>
         </div>

@@ -64,7 +64,7 @@ export default function DashboardPage() {
 
         <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', marginBottom: '1.5rem' }}>
           <div style={cardStyle('#6c757d')}><h3 style={{ margin: 0 }}>{stats.totalRoutines}</h3><p style={{ margin: '0.25rem 0 0' }}>Total Rotinas</p></div>
-          <div style={cardStyle('#0d6efd')}><h3 style={{ margin: 0 }}>{stats.activeUsers}</h3><p style={{ margin: '0.25rem 0 0' }}>Usuarios Ativos</p></div>
+          <div style={cardStyle('#00bcd4')}><h3 style={{ margin: 0 }}>{stats.activeUsers}</h3><p style={{ margin: '0.25rem 0 0' }}>Usuarios Ativos</p></div>
           <div style={cardStyle('#198754')}><h3 style={{ margin: 0 }}>{stats.totalProjects}</h3><p style={{ margin: '0.25rem 0 0' }}>Projetos</p></div>
           <div style={cardStyle('#dc3545')}><h3 style={{ margin: 0 }}>{stats.overdueRoutines}</h3><p style={{ margin: '0.25rem 0 0' }}>Atrasadas</p></div>
         </div>

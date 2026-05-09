@@ -10,40 +10,45 @@ export default function Navbar() {
     navigate('/');
   };
 
+  const linkStyle = { color: 'rgba(255,255,255,0.7)', textDecoration: 'none', fontSize: '0.9rem', transition: 'color 0.2s' };
+
   return (
     <nav style={{
-      background: '#0d6efd', padding: '0.75rem 1.5rem',
-      display: 'flex', alignItems: 'center', justifyContent: 'space-between'
+      background: '#1a1a2e', padding: '0.75rem 1.5rem',
+      display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+      borderBottom: '1px solid rgba(0, 188, 212, 0.15)'
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
-        <Link to="/dashboard" style={{ color: '#fff', textDecoration: 'none', fontWeight: 'bold', fontSize: '1.1rem' }}>
-          Sistema de Rotinas
+        <Link to="/dashboard" style={{ color: '#00bcd4', textDecoration: 'none', fontWeight: 'bold', fontSize: '1.1rem' }}>
+          BALCORP
         </Link>
-        <Link to="/routines" style={{ color: '#ffffffcc', textDecoration: 'none' }}>Rotinas</Link>
+        <Link to="/routines" style={linkStyle}>Rotinas</Link>
         {hasPermission('MANAGE_PROJECTS') && (
-          <Link to="/projects" style={{ color: '#ffffffcc', textDecoration: 'none' }}>Projetos</Link>
+          <Link to="/projects" style={linkStyle}>Projetos</Link>
         )}
         {hasPermission('VIEW_USERS') && (
-          <Link to="/users" style={{ color: '#ffffffcc', textDecoration: 'none' }}>Usuarios</Link>
+          <Link to="/users" style={linkStyle}>Usuarios</Link>
         )}
-        <Link to="/reports" style={{ color: '#ffffffcc', textDecoration: 'none' }}>Relatorios</Link>
+        <Link to="/reports" style={linkStyle}>Relatorios</Link>
         {hasPermission('VIEW_LOGS') && (
-          <Link to="/logs" style={{ color: '#ffffffcc', textDecoration: 'none' }}>Logs</Link>
+          <Link to="/logs" style={linkStyle}>Logs</Link>
         )}
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-        <span style={{ color: '#fff' }}>
+        <span style={{ color: 'rgba(255,255,255,0.8)', fontSize: '0.9rem' }}>
           {user?.name}
           <span style={{
-            background: '#ffffff33', padding: '0.15rem 0.5rem',
-            borderRadius: '4px', marginLeft: '0.5rem', fontSize: '0.8rem'
+            background: 'rgba(0, 188, 212, 0.2)', color: '#00bcd4',
+            padding: '0.15rem 0.5rem', borderRadius: '4px',
+            marginLeft: '0.5rem', fontSize: '0.75rem', border: '1px solid rgba(0, 188, 212, 0.3)'
           }}>
             {user?.level}
           </span>
         </span>
-        <button onClick={handleLogout} style={{
-          background: 'transparent', border: '1px solid #fff', color: '#fff',
-          padding: '0.3rem 0.75rem', borderRadius: '4px', cursor: 'pointer'
+        <button type="button" onClick={handleLogout} style={{
+          background: 'transparent', border: '1px solid rgba(255,255,255,0.3)', color: 'rgba(255,255,255,0.7)',
+          padding: '0.3rem 0.75rem', borderRadius: '4px', cursor: 'pointer', fontSize: '0.85rem',
+          transition: 'border-color 0.2s'
         }}>
           Sair
         </button>

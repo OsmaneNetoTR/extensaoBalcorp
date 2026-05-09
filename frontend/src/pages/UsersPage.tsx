@@ -61,7 +61,7 @@ export default function UsersPage() {
   });
 
   const inputStyle = { width: '100%', padding: '0.5rem', borderRadius: '4px', border: '1px solid #ccc', boxSizing: 'border-box' as const, marginBottom: '0.75rem' };
-  const levelColors: Record<string, string> = { MASTER: '#dc3545', ADMIN: '#ffc107', EMPLOYEE: '#0d6efd' };
+  const levelColors: Record<string, string> = { MASTER: '#dc3545', ADMIN: '#ffc107', EMPLOYEE: '#00bcd4' };
   const statusColors: Record<string, string> = { ACTIVE: '#198754', INACTIVE: '#6c757d', BLOCKED: '#dc3545' };
   const btnStyle = (bg: string) => ({ padding: '0.25rem 0.5rem', background: bg, color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '0.75rem' });
 
@@ -91,7 +91,7 @@ export default function UsersPage() {
                   <option value="MASTER">Master</option>
                 </>}
               </select>
-              <button type="submit" style={{ width: '100%', padding: '0.75rem', background: '#0d6efd', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>
+              <button type="submit" style={{ width: '100%', padding: '0.75rem', background: '#00bcd4', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>
                 Cadastrar
               </button>
             </form>
@@ -139,7 +139,7 @@ export default function UsersPage() {
                     <td style={{ padding: '0.75rem' }}>
                       <div style={{ display: 'flex', gap: '0.3rem', flexWrap: 'wrap' }}>
                         {hasPermission('EDIT_USER') && u.id !== user?.userId && (
-                          <button type="button" onClick={() => setEditingUser(u)} style={btnStyle('#0d6efd')}>Editar</button>
+                          <button type="button" onClick={() => setEditingUser(u)} style={btnStyle('#00bcd4')}>Editar</button>
                         )}
                         {hasPermission('MANAGE_USER_STATUS') && u.id !== user?.userId && (
                           <button type="button" onClick={() => toggleStatus(u)} style={btnStyle(u.status === 'ACTIVE' ? '#dc3545' : '#198754')}>

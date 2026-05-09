@@ -72,7 +72,7 @@ export default function ProjectsPage() {
             <form onSubmit={handleCreate}>
               <label>Nome do Projeto</label>
               <input value={name} onChange={e => setName(e.target.value)} required placeholder="Ex: Auditoria Fiscal" style={inputStyle} />
-              <button type="submit" style={{ width: '100%', padding: '0.75rem', background: '#0d6efd', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>
+              <button type="submit" style={{ width: '100%', padding: '0.75rem', background: '#00bcd4', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>
                 Criar Projeto
               </button>
             </form>
@@ -116,7 +116,7 @@ export default function ProjectsPage() {
                             </>
                           ) : (
                             <>
-                              <button type="button" onClick={() => { setEditId(p.id); setEditName(p.name); }} style={btnStyle('#0d6efd')}>Editar</button>
+                              <button type="button" onClick={() => { setEditId(p.id); setEditName(p.name); }} style={btnStyle('#00bcd4')}>Editar</button>
                               <button type="button" onClick={() => handleDelete(p.id, p.name)} style={btnStyle('#dc3545')}>Excluir</button>
                             </>
                           )}
