@@ -1,7 +1,11 @@
 package com.balcorp.routinemanager.dto.response;
 
+import com.balcorp.routinemanager.model.Permission;
 import com.balcorp.routinemanager.model.User;
 import lombok.Data;
+
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Data
 public class UserResponse {
@@ -12,6 +16,7 @@ public class UserResponse {
     private String level;
     private String status;
     private String createdAt;
+    private Set<String> permissions;
 
     public static UserResponse from(User u) {
         UserResponse r = new UserResponse();
@@ -22,6 +27,9 @@ public class UserResponse {
         r.setLevel(u.getLevel().name());
         r.setStatus(u.getStatus().name());
         r.setCreatedAt(u.getCreatedAt().toString());
+        r.setPermissions(u.getPermissions().stream()
+                .map(Permission::getName)
+                .collect(Collectors.toSet()));
         return r;
     }
 }

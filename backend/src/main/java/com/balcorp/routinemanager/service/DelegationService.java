@@ -1,6 +1,9 @@
 package com.balcorp.routinemanager.service;
 
 import com.balcorp.routinemanager.enums.DelegationStatus;
+import com.balcorp.routinemanager.exception.BusinessException;
+import com.balcorp.routinemanager.exception.ForbiddenException;
+import com.balcorp.routinemanager.exception.ResourceNotFoundException;
 import com.balcorp.routinemanager.model.Routine;
 import com.balcorp.routinemanager.model.RoutineDelegation;
 import com.balcorp.routinemanager.model.User;
@@ -25,18 +28,18 @@ public class DelegationService {
     @Transactional
     public RoutineDelegation delegate(Long routineId, Long employeeId, User currentUser) {
         Routine routine = routineRepository.findById(routineId)
-                .orElseThrow(() -> new RuntimeException("Rotina nao encontrada."));
+                .orElseThrow(() -> new ResourceNotFoundException("Rotina nao encontrada."));
 
         Long companyId = currentUser.getCompany().getId();
         if (!routine.getProject().getCreator().getCompany().getId().equals(companyId)) {
-            throw new RuntimeException("Acesso negado a esta rotina.");
+            throw new ForbiddenException("Acesso negado a esta rotina.");
         }
 
         User employee = userRepository.findById(employeeId)
-                .orElseThrow(() -> new RuntimeException("Funcionario nao encontrado."));
+                .orElseThrow(() -> new ResourceNotFoundException("Funcionario nao encontrado."));
 
         if (!employee.getCompany().getId().equals(companyId)) {
-            throw new RuntimeException("Funcionario nao pertence a sua empresa.");
+            throw new ForbiddenException("Funcionario nao pertence a sua empresa.");
         }
 
         RoutineDelegation delegation = new RoutineDelegation();
@@ -50,13 +53,13 @@ public class DelegationService {
     @Transactional
     public RoutineDelegation updateProgress(Long delegationId, Float percentage, String status, User currentUser) {
         RoutineDelegation delegation = delegationRepository.findById(delegationId)
-                .orElseThrow(() -> new RuntimeException("Delegacao nao encontrada."));
+                .orElseThrow(() -> new ResourceNotFoundException("Delegacao nao encontrada."));
 
         Long companyId = currentUser.getCompany().getId();
         boolean isEmployee = delegation.getEmployee().getId().equals(currentUser.getId());
         boolean isSameCompany = delegation.getRoutine().getProject().getCreator().getCompany().getId().equals(companyId);
         if (!isEmployee && !isSameCompany) {
-            throw new RuntimeException("Acesso negado a esta delegacao.");
+            throw new ForbiddenException("Acesso negado a esta delegacao.");
         }
 
         delegation.setProgressPercentage(percentage);
@@ -64,7 +67,7 @@ public class DelegationService {
             try {
                 delegation.setProgressStatus(DelegationStatus.valueOf(status.toUpperCase()));
             } catch (IllegalArgumentException e) {
-                throw new RuntimeException("Status de delegacao invalido.");
+                throw new BusinessException("Status de delegacao invalido.");
             }
         }
         return delegationRepository.save(delegation);

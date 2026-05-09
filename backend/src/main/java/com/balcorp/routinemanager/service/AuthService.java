@@ -3,10 +3,12 @@ package com.balcorp.routinemanager.service;
 import com.balcorp.routinemanager.dto.request.LoginRequest;
 import com.balcorp.routinemanager.dto.response.AuthResponse;
 import com.balcorp.routinemanager.enums.UserStatus;
+import com.balcorp.routinemanager.exception.BusinessException;
 import com.balcorp.routinemanager.model.User;
 import com.balcorp.routinemanager.repository.UserRepository;
 import com.balcorp.routinemanager.security.JwtService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,19 +22,29 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final AuditService auditService;
 
     @Transactional(readOnly = true)
     public AuthResponse login(LoginRequest request) {
-        User user = userRepository.findByEmail(request.getEmail().toLowerCase().trim())
-                .orElseThrow(() -> new RuntimeException("E-mail ou senha incorretos."));
+        String email = request.getEmail().toLowerCase().trim();
+        User user = userRepository.findByEmail(email).orElse(null);
+
+        if (user == null) {
+            auditService.warn("Tentativa de login com e-mail inexistente: " + email, "AUTH", null);
+            throw new BusinessException("E-mail ou senha incorretos.", HttpStatus.UNAUTHORIZED);
+        }
 
         if (!passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
-            throw new RuntimeException("E-mail ou senha incorretos.");
+            auditService.warn("Senha incorreta para: " + email, "AUTH", user);
+            throw new BusinessException("E-mail ou senha incorretos.", HttpStatus.UNAUTHORIZED);
         }
 
         if (user.getStatus() != UserStatus.ACTIVE) {
-            throw new RuntimeException("Usuario bloqueado ou inativo.");
+            auditService.warn("Login bloqueado — usuario inativo: " + email, "AUTH", user);
+            throw new BusinessException("Usuario bloqueado ou inativo.", HttpStatus.FORBIDDEN);
         }
+
+        auditService.info("Login bem-sucedido: " + email, "AUTH", user);
 
         String token = jwtService.generateToken(
                 user.getId(), user.getEmail(),

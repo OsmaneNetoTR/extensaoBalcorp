@@ -20,8 +20,15 @@ export default function Navbar() {
           Sistema de Rotinas
         </Link>
         <Link to="/routines" style={{ color: '#ffffffcc', textDecoration: 'none' }}>Rotinas</Link>
+        {hasPermission('MANAGE_PROJECTS') && (
+          <Link to="/projects" style={{ color: '#ffffffcc', textDecoration: 'none' }}>Projetos</Link>
+        )}
         {hasPermission('VIEW_USERS') && (
           <Link to="/users" style={{ color: '#ffffffcc', textDecoration: 'none' }}>Usuarios</Link>
+        )}
+        <Link to="/reports" style={{ color: '#ffffffcc', textDecoration: 'none' }}>Relatorios</Link>
+        {hasPermission('VIEW_LOGS') && (
+          <Link to="/logs" style={{ color: '#ffffffcc', textDecoration: 'none' }}>Logs</Link>
         )}
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>

@@ -9,9 +9,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.*;
-
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
@@ -28,37 +27,27 @@ public class ActionController {
     public ResponseEntity<?> create(@PathVariable Long routineId,
                                     @Valid @RequestBody ActionCreateRequest request,
                                     @AuthenticationPrincipal User currentUser) {
-        try {
-            Action action = actionService.create(routineId, request, currentUser);
-            return ResponseEntity.ok(Map.of(
-                    "id", action.getId(),
-                    "name", action.getName(),
-                    "status", action.getStatus().name()));
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
-        }
+        Action action = actionService.create(routineId, request, currentUser);
+        return ResponseEntity.ok(Map.of(
+                "id", action.getId(),
+                "name", action.getName(),
+                "status", action.getStatus().name()));
     }
 
     @GetMapping("/api/routines/{routineId}/actions")
     @PreAuthorize("hasAuthority('VIEW_ROUTINES')")
-    public ResponseEntity<?> list(@PathVariable Long routineId, @AuthenticationPrincipal User currentUser) {
-        try {
-            return ResponseEntity.ok(actionService.listByRoutine(routineId, currentUser.getCompany().getId()));
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
-        }
+    public ResponseEntity<?> list(@PathVariable Long routineId,
+                                  @AuthenticationPrincipal User currentUser) {
+        return ResponseEntity.ok(actionService.listByRoutine(routineId, currentUser.getCompany().getId()));
     }
 
     @PatchMapping("/api/actions/{id}/status")
     @PreAuthorize("hasAuthority('UPDATE_ACTION_STATUS')")
     @Transactional
-    public ResponseEntity<?> updateStatus(@PathVariable Long id, @RequestBody Map<String, String> body,
+    public ResponseEntity<?> updateStatus(@PathVariable Long id,
+                                          @RequestBody Map<String, String> body,
                                           @AuthenticationPrincipal User currentUser) {
-        try {
-            Action action = actionService.updateStatus(id, body.get("status"), currentUser.getCompany().getId());
-            return ResponseEntity.ok(Map.of("id", action.getId(), "status", action.getStatus().name()));
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
-        }
+        Action action = actionService.updateStatus(id, body.get("status"), currentUser.getCompany().getId());
+        return ResponseEntity.ok(Map.of("id", action.getId(), "status", action.getStatus().name()));
     }
 }

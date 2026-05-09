@@ -2,6 +2,9 @@ package com.balcorp.routinemanager.service;
 
 import com.balcorp.routinemanager.dto.request.ActionCreateRequest;
 import com.balcorp.routinemanager.enums.ActionStatus;
+import com.balcorp.routinemanager.exception.BusinessException;
+import com.balcorp.routinemanager.exception.ForbiddenException;
+import com.balcorp.routinemanager.exception.ResourceNotFoundException;
 import com.balcorp.routinemanager.model.Action;
 import com.balcorp.routinemanager.model.Routine;
 import com.balcorp.routinemanager.model.User;
@@ -24,10 +27,10 @@ public class ActionService {
     @Transactional
     public Action create(Long routineId, ActionCreateRequest request, User currentUser) {
         Routine routine = routineRepository.findById(routineId)
-                .orElseThrow(() -> new RuntimeException("Rotina nao encontrada."));
+                .orElseThrow(() -> new ResourceNotFoundException("Rotina nao encontrada."));
 
         if (!routine.getProject().getCreator().getCompany().getId().equals(currentUser.getCompany().getId())) {
-            throw new RuntimeException("Acesso negado a esta rotina.");
+            throw new ForbiddenException("Acesso negado a esta rotina.");
         }
 
         Action action = new Action();
@@ -41,9 +44,9 @@ public class ActionService {
 
     public List<Action> listByRoutine(Long routineId, Long companyId) {
         Routine routine = routineRepository.findById(routineId)
-                .orElseThrow(() -> new RuntimeException("Rotina nao encontrada."));
+                .orElseThrow(() -> new ResourceNotFoundException("Rotina nao encontrada."));
         if (!routine.getProject().getCreator().getCompany().getId().equals(companyId)) {
-            throw new RuntimeException("Acesso negado a esta rotina.");
+            throw new ForbiddenException("Acesso negado a esta rotina.");
         }
         return actionRepository.findByRoutineId(routineId);
     }
@@ -51,14 +54,14 @@ public class ActionService {
     @Transactional
     public Action updateStatus(Long actionId, String status, Long companyId) {
         Action action = actionRepository.findById(actionId)
-                .orElseThrow(() -> new RuntimeException("Acao nao encontrada."));
+                .orElseThrow(() -> new ResourceNotFoundException("Acao nao encontrada."));
         if (!action.getRoutine().getProject().getCreator().getCompany().getId().equals(companyId)) {
-            throw new RuntimeException("Acesso negado a esta acao.");
+            throw new ForbiddenException("Acesso negado a esta acao.");
         }
         try {
             action.setStatus(ActionStatus.valueOf(status.toUpperCase()));
         } catch (IllegalArgumentException e) {
-            throw new RuntimeException("Status de acao invalido.");
+            throw new BusinessException("Status de acao invalido.");
         }
         return actionRepository.save(action);
     }

@@ -17,6 +17,13 @@ export interface UserResponse {
   level: string;
   status: string;
   createdAt: string;
+  permissions: string[];
+}
+
+export interface PermissionInfo {
+  id: number;
+  name: string;
+  description: string;
 }
 
 export interface RoutineResponse {
@@ -54,4 +61,37 @@ export interface ProjectInfo {
   id: number;
   name: string;
   creatorName: string;
+}
+
+export interface DashboardStats {
+  totalRoutines: number;
+  pendingRoutines: number;
+  inProgressRoutines: number;
+  completedRoutines: number;
+  cancelledRoutines: number;
+  overdueRoutines: number;
+  totalUsers: number;
+  activeUsers: number;
+  blockedUsers: number;
+  totalProjects: number;
+  routinesByPriority: Record<string, number>;
+  routinesCompletedPerMonth: { month: string; count: number }[];
+  topDelegatedEmployees: { name: string; completedCount: number }[];
+  recentActivity: { level: string; message: string; context: string; userName: string; createdAt: string }[];
+}
+
+export interface LogEntry {
+  id: number;
+  level: string;
+  message: string;
+  context: string;
+  userName: string;
+  createdAt: string;
+}
+
+export interface LogPage {
+  content: LogEntry[];
+  totalPages: number;
+  totalElements: number;
+  currentPage: number;
 }

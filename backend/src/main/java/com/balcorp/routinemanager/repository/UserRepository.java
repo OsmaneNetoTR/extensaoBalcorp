@@ -1,5 +1,6 @@
 package com.balcorp.routinemanager.repository;
 
+import com.balcorp.routinemanager.enums.UserStatus;
 import com.balcorp.routinemanager.model.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -17,4 +18,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
     boolean existsByEmail(String email);
 
     boolean existsByCpf(String cpf);
+
+    long countByCompanyId(Long companyId);
+
+    long countByCompanyIdAndStatus(Long companyId, UserStatus status);
 }

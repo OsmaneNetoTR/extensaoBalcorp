@@ -7,9 +7,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.*;
-
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
@@ -24,32 +23,26 @@ public class DelegationController {
     @PostMapping("/api/routines/{routineId}/delegations")
     @PreAuthorize("hasAuthority('DELEGATE_ROUTINE')")
     @Transactional
-    public ResponseEntity<?> delegate(@PathVariable Long routineId, @RequestBody Map<String, Long> body,
+    public ResponseEntity<?> delegate(@PathVariable Long routineId,
+                                      @RequestBody Map<String, Long> body,
                                       @AuthenticationPrincipal User currentUser) {
-        try {
-            RoutineDelegation d = delegationService.delegate(routineId, body.get("employeeId"), currentUser);
-            return ResponseEntity.ok(Map.of("id", d.getId(), "status", d.getProgressStatus().name()));
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
-        }
+        RoutineDelegation d = delegationService.delegate(routineId, body.get("employeeId"), currentUser);
+        return ResponseEntity.ok(Map.of("id", d.getId(), "status", d.getProgressStatus().name()));
     }
 
     @PatchMapping("/api/delegations/{id}/progress")
     @PreAuthorize("hasAuthority('UPDATE_ACTION_STATUS')")
     @Transactional
-    public ResponseEntity<?> updateProgress(@PathVariable Long id, @RequestBody Map<String, Object> body,
+    public ResponseEntity<?> updateProgress(@PathVariable Long id,
+                                            @RequestBody Map<String, Object> body,
                                             @AuthenticationPrincipal User currentUser) {
-        try {
-            Float percentage = ((Number) body.get("percentage")).floatValue();
-            String status = (String) body.get("status");
-            RoutineDelegation d = delegationService.updateProgress(id, percentage, status, currentUser);
-            return ResponseEntity.ok(Map.of(
-                    "id", d.getId(),
-                    "progressPercentage", d.getProgressPercentage(),
-                    "progressStatus", d.getProgressStatus().name()));
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
-        }
+        Float percentage = ((Number) body.get("percentage")).floatValue();
+        String status = (String) body.get("status");
+        RoutineDelegation d = delegationService.updateProgress(id, percentage, status, currentUser);
+        return ResponseEntity.ok(Map.of(
+                "id", d.getId(),
+                "progressPercentage", d.getProgressPercentage(),
+                "progressStatus", d.getProgressStatus().name()));
     }
 
     @GetMapping("/api/delegations/mine")
