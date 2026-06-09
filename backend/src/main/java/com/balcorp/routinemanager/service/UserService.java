@@ -8,8 +8,11 @@ import com.balcorp.routinemanager.exception.ForbiddenException;
 import com.balcorp.routinemanager.exception.ResourceNotFoundException;
 import com.balcorp.routinemanager.model.Permission;
 import com.balcorp.routinemanager.model.User;
+import com.balcorp.routinemanager.policy.DefaultPermissionPolicy;
 import com.balcorp.routinemanager.repository.PermissionRepository;
 import com.balcorp.routinemanager.repository.UserRepository;
+import com.balcorp.routinemanager.util.CpfValidator;
+import com.balcorp.routinemanager.util.EnumParser;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -28,11 +31,12 @@ public class UserService {
     private final UserRepository userRepository;
     private final PermissionRepository permissionRepository;
     private final PasswordEncoder passwordEncoder;
+    private final DefaultPermissionPolicy permissionPolicy;
 
     @Transactional
     public User createUser(UserCreateRequest request, User currentUser) {
         String cpf = request.getCpf().replaceAll("[^0-9]", "");
-        if (!isValidCpf(cpf)) {
+        if (!CpfValidator.isValid(cpf)) {
             throw new BusinessException("CPF invalido.");
         }
 
@@ -45,7 +49,7 @@ public class UserService {
             throw new BusinessException("E-mail ja cadastrado.");
         }
 
-        UserLevel level = parseEnum(UserLevel.class, request.getLevel(), "Nivel de usuario invalido.");
+        UserLevel level = EnumParser.parse(UserLevel.class, request.getLevel(), "Nivel de usuario invalido.");
 
         if (currentUser.getLevel() == UserLevel.ADMIN &&
                 (level == UserLevel.ADMIN || level == UserLevel.MASTER)) {
@@ -60,7 +64,7 @@ public class UserService {
         user.setLevel(level);
         user.setStatus(UserStatus.ACTIVE);
         user.setCompany(currentUser.getCompany());
-        user.setPermissions(getDefaultPermissions(level));
+        user.setPermissions(permissionPolicy.permissionsFor(level));
 
         try {
             return userRepository.save(user);
@@ -104,9 +108,9 @@ public class UserService {
             if (currentUser.getLevel() != UserLevel.MASTER) {
                 throw new ForbiddenException("Apenas MASTER pode alterar o nivel do usuario.");
             }
-            UserLevel newLevel = parseEnum(UserLevel.class, level, "Nivel de usuario invalido.");
+            UserLevel newLevel = EnumParser.parse(UserLevel.class, level, "Nivel de usuario invalido.");
             user.setLevel(newLevel);
-            user.setPermissions(getDefaultPermissions(newLevel));
+            user.setPermissions(permissionPolicy.permissionsFor(newLevel));
         }
 
         return userRepository.save(user);
@@ -123,7 +127,7 @@ public class UserService {
             throw new ForbiddenException("ADMIN so pode alterar status de EMPLOYEE.");
         }
 
-        UserStatus newStatus = parseEnum(UserStatus.class, status, "Status invalido.");
+        UserStatus newStatus = EnumParser.parse(UserStatus.class, status, "Status invalido.");
         user.setStatus(newStatus);
         return userRepository.save(user);
     }
@@ -150,44 +154,5 @@ public class UserService {
 
     public List<Permission> listAllPermissions() {
         return permissionRepository.findAll();
-    }
-
-    private Set<Permission> getDefaultPermissions(UserLevel level) {
-        Set<Permission> perms = new HashSet<>();
-        if (level == UserLevel.MASTER) {
-            perms.addAll(permissionRepository.findAll());
-        } else if (level == UserLevel.ADMIN) {
-            List.of("CREATE_USER", "VIEW_USERS", "EDIT_USER", "CREATE_ROUTINE",
-                    "VIEW_ROUTINES", "DELEGATE_ROUTINE", "MANAGE_PROJECTS")
-                    .forEach(name -> permissionRepository.findByName(name).ifPresent(perms::add));
-        } else {
-            List.of("VIEW_ROUTINES", "UPDATE_ACTION_STATUS")
-                    .forEach(name -> permissionRepository.findByName(name).ifPresent(perms::add));
-        }
-        return perms;
-    }
-
-    private boolean isValidCpf(String cpf) {
-        if (cpf == null || cpf.length() != 11 || cpf.chars().distinct().count() == 1) {
-            return false;
-        }
-        for (int t = 9; t < 11; t++) {
-            int sum = 0;
-            for (int i = 0; i < t; i++) {
-                sum += (cpf.charAt(i) - '0') * ((t + 1) - i);
-            }
-            int digit = (sum * 10) % 11;
-            if (digit == 10) digit = 0;
-            if (cpf.charAt(t) - '0' != digit) return false;
-        }
-        return true;
-    }
-
-    private <E extends Enum<E>> E parseEnum(Class<E> enumClass, String value, String errorMsg) {
-        try {
-            return Enum.valueOf(enumClass, value.toUpperCase());
-        } catch (IllegalArgumentException e) {
-            throw new BusinessException(errorMsg);
-        }
     }
 }

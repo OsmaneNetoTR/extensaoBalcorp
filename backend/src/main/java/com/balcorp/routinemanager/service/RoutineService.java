@@ -11,6 +11,7 @@ import com.balcorp.routinemanager.model.Routine;
 import com.balcorp.routinemanager.model.User;
 import com.balcorp.routinemanager.repository.ProjectRepository;
 import com.balcorp.routinemanager.repository.RoutineRepository;
+import com.balcorp.routinemanager.util.EnumParser;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,7 +42,7 @@ public class RoutineService {
         routine.setCreator(currentUser);
         routine.setStatus(RoutineStatus.PENDING);
         routine.setPriority(request.getPriority() != null ?
-                parseEnum(Priority.class, request.getPriority(), "Prioridade invalida.") : Priority.MEDIUM);
+                EnumParser.parse(Priority.class, request.getPriority(), "Prioridade invalida.") : Priority.MEDIUM);
         routine.setRecurring(request.getRecurring() != null ? request.getRecurring() : false);
         routine.setRecurrenceRule(request.getRecurrenceRule());
 
@@ -72,7 +73,7 @@ public class RoutineService {
     @Transactional
     public Routine updateStatus(Long id, String status, Long companyId) {
         Routine routine = findByIdAndCompany(id, companyId);
-        routine.setStatus(parseEnum(RoutineStatus.class, status, "Status de rotina invalido."));
+        routine.setStatus(EnumParser.parse(RoutineStatus.class, status, "Status de rotina invalido."));
         return routineRepository.save(routine);
     }
 
@@ -93,7 +94,7 @@ public class RoutineService {
             routine.setProject(project);
         }
         if (priority != null) {
-            routine.setPriority(parseEnum(Priority.class, priority, "Prioridade invalida."));
+            routine.setPriority(EnumParser.parse(Priority.class, priority, "Prioridade invalida."));
         }
         if (deadline != null) {
             routine.setDeadline(deadline.isBlank() ? null : LocalDateTime.parse(deadline));
@@ -112,13 +113,5 @@ public class RoutineService {
     public void delete(Long id, User currentUser) {
         Routine routine = findByIdAndCompany(id, currentUser.getCompany().getId());
         routineRepository.delete(routine);
-    }
-
-    private <E extends Enum<E>> E parseEnum(Class<E> enumClass, String value, String errorMsg) {
-        try {
-            return Enum.valueOf(enumClass, value.toUpperCase());
-        } catch (IllegalArgumentException e) {
-            throw new BusinessException(errorMsg);
-        }
     }
 }

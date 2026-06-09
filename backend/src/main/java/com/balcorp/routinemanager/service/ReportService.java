@@ -5,6 +5,7 @@ import com.balcorp.routinemanager.enums.Priority;
 import com.balcorp.routinemanager.enums.RoutineStatus;
 import com.balcorp.routinemanager.model.Routine;
 import com.balcorp.routinemanager.repository.RoutineRepository;
+import com.balcorp.routinemanager.util.CsvExporter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,29 +38,6 @@ public class ReportService {
     public String exportCsv(Long companyId, String status, String priority,
                             Long projectId, String from, String to) {
         List<RoutineResponse> routines = getFilteredRoutines(companyId, status, priority, projectId, from, to);
-
-        StringBuilder csv = new StringBuilder();
-        csv.append("ID,Nome,Projeto,Prioridade,Status,Recorrente,Data Limite,Criado em\n");
-
-        for (RoutineResponse r : routines) {
-            csv.append(r.getId()).append(",");
-            csv.append(escapeCsv(r.getName())).append(",");
-            csv.append(escapeCsv(r.getProjectName())).append(",");
-            csv.append(r.getPriority()).append(",");
-            csv.append(r.getStatus()).append(",");
-            csv.append(r.getRecurring() != null && r.getRecurring() ? "Sim" : "Nao").append(",");
-            csv.append(r.getDeadline() != null ? r.getDeadline() : "").append(",");
-            csv.append(r.getCreatedAt() != null ? r.getCreatedAt() : "").append("\n");
-        }
-
-        return csv.toString();
-    }
-
-    private String escapeCsv(String value) {
-        if (value == null) return "";
-        if (value.contains(",") || value.contains("\"") || value.contains("\n")) {
-            return "\"" + value.replace("\"", "\"\"") + "\"";
-        }
-        return value;
+        return CsvExporter.exportRoutines(routines);
     }
 }

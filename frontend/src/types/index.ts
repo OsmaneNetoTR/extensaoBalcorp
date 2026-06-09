@@ -93,5 +93,5 @@ export interface LogPage {
   content: LogEntry[];
   totalPages: number;
   totalElements: number;
-  currentPage: number;
+  number: number;
 }
